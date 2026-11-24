@@ -1,6 +1,4 @@
 function _zsh_zim_configs() {
-  zstyle ':zim:git-info' verbose yes
-
   # Duration-info plugin
   zstyle ':zim:duration-info' threshold 0.5
   zstyle ':zim:duration-info' show-milliseconds yes
@@ -8,6 +6,13 @@ function _zsh_zim_configs() {
   autoload -Uz add-zsh-hook
   add-zsh-hook preexec duration-info-preexec
   add-zsh-hook precmd duration-info-precmd
+
+  # Disable direnv precmd hook to avoid redraw lag
+  autoload -Uz add-zsh-hook
+  add-zsh-hook -d precmd _direnv_hook
+
+  # Disable git-info submodules check to avoid redraw lag
+  zstyle ':zim:git-info' ignore-submodules 'none'
 
   # Same prompt as theme + duration
   PS1='%(?:%F{white}:%F{red})◼ ${VIRTUAL_ENV:+"(${VIRTUAL_ENV:t}) "}%(!:%F{red}:%F{white})%n%f%F:$(_prompt_basher_pwd)${(e)git_info[prompt]} %F{yellow}${duration_info}%F{white}%f%(!:#:$) '

@@ -1,4 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env nix-shell
+#!nix-shell -i bash -p "python3.withPackages (ps: with ps; [ requests lxml ])"
+
+set -o errexit
+set -o nounset
+set -o pipefail
 
 # based from https://github.com/Kattis/kattis-cli/blob/master/kattis
 

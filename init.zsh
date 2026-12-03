@@ -62,42 +62,6 @@ for f in ${deferfunctions[@]}; do
   $f
 done
 
-function _setup_path() {
-  local lockfile
-  lockfile="${ZSH_LOCATION}/.path_lockfile"
-
-  if ! [[ -f "${lockfile}" ]]; then
-    # failsafe if the lockfile does not exist I don't end up without a PATH
-    return
-  fi
-
-  eval "$(cat $TMP_PATH)"
-  rm $TMP_PATH
-
-  # Cleanup PATH
-  # Taken from https://www.linuxjournal.com/content/removing-duplicate-path-entries
-  export PATH=$(echo -n $PATH | awk -v RS=: '!($0 in a) {a[$0]; printf("%s%s", length(a) > 1 ? ":" : "", $0)}')
-  local tmp="${PATH}"
-
-  local new_path
-  new_path="$(cat ${lockfile} | sed -e "s|%HOME%|${HOME}|g" | tr '\n' ':')"}
-  export PATH="${new_path}"
-
-  local diff
-  diff=$(comm -23 \
-    <(echo "${tmp}" | tr ':' '\n' | sort) \
-    <(echo "${PATH}" | tr ':' '\n' | sort))
-
-  export PATH="${PATH}:$(echo $diff | tr '\n' ':')"
-
-  if ! [[ -z "${diff}" ]]; then
-    echo "${F_YELLOW}WARNING:${F_RESET} path lockfile is different from expected"
-    echo "diff: ${diff}"
-  fi
-}
-
-_setup_path
-
 source $ZSH_LOCATION/sessions.zsh
 
 if [[ $benchmark = true ]]; then

@@ -21,7 +21,6 @@ _kp() {
 }
 
 function load_fivn() {
-  add_path "${HOME}/.zsh/work/five9/scripts"
   compdef _kp kp
 
   ## Alias example

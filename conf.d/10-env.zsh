@@ -45,7 +45,6 @@ else
 fi
 
 # zk (zettelkasten notebook): build the index once if it is missing
-export ZK_NOTEBOOK_DIR="$HOME/wiki"
 if (( $+commands[zk] )) && [[ -d $ZK_NOTEBOOK_DIR/.zk && ! -f $ZK_NOTEBOOK_DIR/.zk/notebook.db ]]; then
   (cd $ZK_NOTEBOOK_DIR && zk index)
 fi

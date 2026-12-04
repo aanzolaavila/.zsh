@@ -1,18 +1,12 @@
 function load_treble() {
 	export PNPM_HOME="/Users/aanzolaavila/Library/pnpm"
-	add_path "${PNPM_HOME}"
+	path=("${PNPM_HOME}" $path)
 
 	export NVM_DIR="$HOME/.nvm"
 	[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh" # This loads nvm
 	[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
 
-	add_path "$HOME/.zsh/work/treble/scripts"
+	path=("$HOME/.zsh/work/treble/scripts" $path)
 }
 
-function _zsh_load_treble() {
-	_zsh_once treble && {
-		load_treble
-	}
-}
-
-deferfunctions+=_zsh_load_treble
+load_treble

@@ -1,74 +1,22 @@
-export ZSH_EVALCACHE_DIR="/tmp/.zsh-evalcache"
+# Loads every stage in conf.d/ in numeric order: 00-*, 10-*, 20-*, ...
+#
+# Rules:
+#   - Each stage is a plain file that runs top to bottom when sourced.
+#   - Order is the number in the file name, nothing else.
+#   - Disable a stage by renaming it (e.g. 50-tools.zsh.off).
+#
+# Profile startup with: ZSH_PROFILE=1 zsh -i -c exit
 
-# Define unique identifier coming from first tty to exist
-[[ -z "${ROOT_TTY}" ]] && {
-  export ROOT_TTY="${TTY}"
+[[ -n $ZSH_PROFILE ]] && zmodload zsh/zprof
+
+() {
+  local f
+  # <->  : any number, (N) : no error if empty, (n) : numeric sort
+  for f in ${ZSH_LOCATION:-$HOME/.zsh}/conf.d/<->-*.zsh(Nn); do
+    # Compile to bytecode; `source` picks up the newer .zwc automatically
+    [[ $f.zwc -nt $f ]] || zcompile -R -- $f.zwc $f 2>/dev/null
+    source $f
+  done
 }
 
-local benchmark=false
-
-if [[ $benchmark = true ]]; then
-  zmodload zsh/zprof
-fi
-
-declare -a confunctions
-declare -a deferfunctions
-
-# ensure that these arrays are empty, useful when doing 'source ~/.zshrc'
-confunctions=()
-deferfunctions=()
-
-source $ZSH_LOCATION/colors.zsh
-source $ZSH_LOCATION/globals.zsh
-source $ZSH_LOCATION/zim.zsh
-source $ZSH_LOCATION/addons.zsh
-source $ZSH_LOCATION/neovim.zsh
-source $ZSH_LOCATION/configs.zsh
-source $ZSH_LOCATION/secrets.zsh
-source $ZSH_LOCATION/aliases.zsh
-source $ZSH_LOCATION/completions.zsh
-source $ZSH_LOCATION/helpers.zsh
-source $ZSH_LOCATION/work.zsh
-
-# ----- Execution -----
-
-_zsh_load_globals
-_zsh_load_zim
-_zsh_load_configs
-_zsh_load_secrets
-
-# Function definitions need to come before starting the worker
-async_start_worker general_worker -u -n
-
-function worker_callback() {
-  local job_name=$1
-  local return_code=$2
-  local result=$3
-  local execution_time=$4
-  local error_result=$5
-  local has_next_result=$6
-
-  printf "name: %s, return_code: %s, time: %s\n" "$job_name" "$return_code" "$execution_time"
-  printf "has_next_result: %s\n" "$has_next_result"
-  printf "result: %s\n" "$result"
-}
-
-for f in ${confunctions[@]}; do
-  async_job general_worker $f
-  # $f
-done
-
-for f in ${deferfunctions[@]}; do
-  $f
-done
-
-source $ZSH_LOCATION/sessions.zsh
-
-if [[ $benchmark = true ]]; then
-  zprof
-fi
-
-# Remove locks when tty is terminating
-trap _zsh_remove_once_locks EXIT
-
-# async_process_results general_worker worker_callback
+[[ -n $ZSH_PROFILE ]] && zprof

@@ -40,8 +40,4 @@ oscloud() {
   echo "OS_CLOUD=$OS_CLOUD"
 }
 
-function _zsh_load_fivn() {
-  load_fivn
-}
-
-deferfunctions+=_zsh_load_fivn
+load_fivn

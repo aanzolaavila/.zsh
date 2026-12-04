@@ -7,4 +7,4 @@ function _zsh_load_twilio(){
   source $ZSH_LOCATION/work/twilio/secrets.zsh
 }
 
-deferfunctions+=_zsh_load_twilio
+_zsh_load_twilio

@@ -32,6 +32,6 @@ function _zsh_load_meli(){
   load_secret MELI_SECRET_KEY "$secrets_dir/MercadoLibre/secretkey"
 }
 
-confunctions+=_zsh_sync_work_credentials
-confunctions+=_docker_workaround
-deferfunctions+=_zsh_load_meli
+# Run `_zsh_sync_work_credentials` by hand when needed (it calls Bitwarden)
+_docker_workaround
+_zsh_load_meli
